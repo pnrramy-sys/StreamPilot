@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StreamPilot — Live Relay</title>
+<style>
+:root{--bg:#0a0d14;--panel:#111827;--panel2:#151e2e;--line:#253147;--muted:#8b9ab2;--text:#edf3ff;--blue:#6d8cff;--green:#34d399;--red:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#1a2850 0,transparent 38%),var(--bg);color:var(--text);font:14px Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:white;font-weight:650}button.secondary{background:#26334b}button.danger{background:#8f3348}.hidden{display:none!important}
+.shell{display:flex;min-height:100vh}.side{width:230px;padding:25px 17px;border-right:1px solid var(--line);background:#0d121d}.brand{font-size:19px;font-weight:800;letter-spacing:-.6px;margin:5px 10px 35px}.brand span{color:var(--blue)}.nav{display:grid;gap:7px}.nav button{background:transparent;text-align:left;color:#aab7cb;font-weight:550}.nav button.active,.nav button:hover{background:#1a2740;color:white}.main{flex:1;padding:30px;max-width:1500px;margin:auto;width:100%}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:27px}.eyebrow{color:var(--blue);text-transform:uppercase;font-size:11px;font-weight:800;letter-spacing:1.5px}.h1{font-size:27px;font-weight:750;letter-spacing:-.8px;margin:5px 0}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-bottom:20px}.panel,.stat{background:linear-gradient(145deg,#151f30,#101725);border:1px solid var(--line);border-radius:14px;padding:19px}.stat .value{font-size:29px;font-weight:750;margin-top:10px}.stat .label{color:var(--muted);font-size:12px}.section{margin-top:22px}.sectionhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.sectionhead h2{font-size:16px;margin:0}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:grid;gap:7px;margin-bottom:13px}.field label{color:#aebbd0;font-size:12px}.field input,.field select{width:100%;padding:11px 12px;background:#0b1220;border:1px solid #2a3850;border-radius:8px;color:white;outline:none}.field input:focus{border-color:var(--blue)}.span2{grid-column:1/-1}.table{width:100%;border-collapse:collapse}.table th,.table td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line);font-size:12px}.table th{color:var(--muted);font-weight:600}.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:30px;background:#26334b;color:#c8d5ec;font-size:11px}.dot{width:6px;height:6px;border-radius:50%;background:var(--green)}.dot.red{background:var(--red)}.empty{padding:28px;text-align:center;color:var(--muted)}.notice{padding:12px 14px;background:#172642;border:1px solid #2b4777;border-radius:9px;color:#bcd0f5;margin-bottom:15px;font-size:12px}.login{max-width:390px;margin:12vh auto;padding:28px}.login h1{margin-top:0}.toast{position:fixed;right:22px;bottom:22px;background:#1b2b43;padding:13px 17px;border:1px solid #3b5277;border-radius:9px;display:none;max-width:420px}.logbox{background:#070b12;color:#a9c2e9;padding:13px;border-radius:9px;white-space:pre-wrap;max-height:270px;overflow:auto;font:11px/1.6 ui-monospace,monospace}
+@media(max-width:800px){.side{width:64px;padding:18px 7px}.brand{font-size:0;margin:7px}.brand:first-letter{font-size:20px}.nav button{font-size:0;text-align:center}.nav button:first-letter{font-size:17px}.main{padding:20px 13px}.grid{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.span2{grid-column:auto}.table{min-width:650px}.tablewrap{overflow:auto}}
+</style></head>
+<body>
+<div id="loginView" class="login panel">
+ <div class="brand">STREAM<span>PILOT</span></div><div class="eyebrow">Secure workspace</div><h1>Welcome back</h1><p class="muted">Sign in to manage your live relays.</p>
+ <div class="field"><label>Username</label><input id="username" value="admin"></div><div class="field"><label>Password</label><input id="password" type="password" placeholder="Admin password"></div>
+ <button style="width:100%" onclick="login()">Sign in</button><p id="loginError" class="muted"></p>
+</div>
+<div id="appView" class="shell hidden">
+<aside class="side"><div class="brand">STREAM<span>PILOT</span></div><div class="nav">
+<button class="active" onclick="showPage('overview',this)">◫ &nbsp; Overview</button><button onclick="showPage('sources',this)">▣ &nbsp; Sources</button><button onclick="showPage('streams',this)">◉ &nbsp; Live Streams</button><button onclick="showPage('settings',this)">⚙ &nbsp; Settings</button>
+</div><div style="position:absolute;bottom:20px"><button class="secondary" onclick="logout()">↪ Sign out</button></div></aside>
+<main class="main">
+<header class="top"><div><div class="eyebrow">STREAMING CONTROL CENTER</div><div class="h1" id="pageTitle">Overview</div><div class="muted">Monitor and manage your authorized live relays.</div></div><button onclick="refreshAll()">↻ Refresh</button></header>
+<div id="notice" class="notice">Use only media you own or are authorized to retransmit. YouTube access restrictions and DRM are not bypassed.</div>
+<section id="overviewPage">
+<div class="grid"><div class="stat"><div class="label">ACTIVE STREAMS</div><div class="value" id="activeCount">0</div><div class="muted">Currently running</div></div><div class="stat"><div class="label">SAVED SOURCES</div><div class="value" id="sourceCount">0</div><div class="muted">Available media sources</div></div><div class="stat"><div class="label">TOTAL STREAMS</div><div class="value" id="totalCount">0</div><div class="muted">Configured relays</div></div></div>
+<div class="panel"><div class="sectionhead"><h2>Recent streams</h2><button class="secondary" onclick="showPage('streams')">View all</button></div><div id="recentStreams" class="empty">No streams created yet.</div></div></section>
+<section id="sourcesPage" class="hidden">
+<div class="panel"><div class="sectionhead"><h2>Add a media source</h2></div><div class="formgrid">
+<div class="field"><label>Source name</label><input id="sourceName" placeholder="My authorized video"></div>
+<div class="field"><label>Source type</label><select id="sourceType"><option value="youtube">YouTube URL (authorized content)</option><option value="url">Direct media URL</option></select></div>
+<div class="field span2"><label>Video URL</label><input id="sourceUrl" placeholder="https://www.youtube.com/watch?v=..."></div>
+</div><button onclick="addSource()">Add source</button>
+<div style="border-top:1px solid var(--line);margin:20px 0"></div><h3 style="font-size:14px">Or upload a video file</h3><div class="field"><label>Display name</label><input id="uploadName" placeholder="Uploaded video"></div><div class="field"><label>Media file (MP4, MKV, MOV, WebM, TS)</label><input id="uploadFile" type="file" accept=".mp4,.mkv,.mov,.webm,.ts,.m4v"></div><button class="secondary" onclick="uploadSource()">Upload source</button></div>
+<div class="panel section"><div class="sectionhead"><h2>Saved sources</h2></div><div id="sourcesTable" class="empty">No sources yet.</div></div></section>
+<section id="streamsPage" class="hidden">
+<div class="panel"><div class="sectionhead"><h2>Create a live relay</h2></div><div class="formgrid">
+<div class="field"><label>Stream name</label><input id="streamName" placeholder="Main broadcast"></div><div class="field"><label>Media source</label><select id="streamSource"></select></div>
+<div class="field span2"><label>RTMP destination (optional)</label><input id="rtmpUrl" placeholder="rtmp://destination/app/stream-key"></div>
+<div class="field span2"><label>SRT destination (optional)</label><input id="srtUrl" placeholder="srt://host:9000?mode=caller&latency=200000"></div>
+</div><button onclick="createStream()">▶ Start stream</button><p class="muted" style="font-size:11px">Provide at least one destination. Stream copy is used; no transcoding is performed. Destination keys are masked in the UI.</p></div>
+<div class="panel section"><div class="sectionhead"><h2>Configured streams</h2></div><div id="streamsTable" class="empty">No streams yet.</div></div></section>
+<section id="settingsPage" class="hidden"><div class="panel"><h2 style="font-size:16px">System information</h2><p class="muted">StreamPilot MVP · FFmpeg stream-copy engine · PostgreSQL persistence</p><p class="muted">The app does not store destination URLs in browser storage. Keep your server and administrator password secure.</p><button class="secondary" onclick="checkHealth()">Check API health</button><p id="healthStatus" class="muted"></p></div></section>
+<section class="section"><div id="logsPanel" class="panel hidden"><div class="sectionhead"><h2>Stream logs</h2><button class="secondary" onclick="document.getElementById('logsPanel').classList.add('hidden')">Close</button></div><div id="logs" class="logbox"></div></div></section>
+</main></div><div id="toast" class="toast"></div>
+<script>
+let token=localStorage.getItem('sp_token'), sources=[], streams=[];
+const $=id=>document.getElementById(id);
+async function api(path,opts={}){opts.headers={...(opts.headers||{}),...(token?{Authorization:'Bearer '+token}:{})};let r=await fetch('/api'+path,opts);let data=await r.json().catch(()=>({detail:'Unexpected server response'}));if(r.status===401){logout();throw Error(data.detail||'Session expired')}if(!r.ok)throw Error(data.detail||'Request failed');return data}
+function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',4200)}
+async function login(){try{let r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('username').value,password:$('password').value})});let d=await r.json();if(!r.ok)throw Error(d.detail);token=d.access_token;localStorage.setItem('sp_token',token);boot()}catch(e){$('loginError').textContent=e.message}}
+function logout(){token=null;localStorage.removeItem('sp_token');$('appView').classList.add('hidden');$('loginView').classList.remove('hidden')}
+async function boot(){if(!token)return;$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');await refreshAll()}
+function showPage(page,btn){['overview','sources','streams','settings'].forEach(p=>$(p+'Page').classList.toggle('hidden',p!==page));$('pageTitle').textContent=page[0].toUpperCase()+page.slice(1);document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active')}
+async function refreshAll(){try{[sources,streams]=await Promise.all([api('/sources'),api('/streams')]);render()}catch(e){toast(e.message)}}
+function render(){ $('activeCount').textContent=streams.filter(s=>s.status==='running').length;$('sourceCount').textContent=sources.length;$('totalCount').textContent=streams.length;
+$('streamSource').innerHTML=sources.map(s=>`<option value="${s.id}">${esc(s.name)} (#${s.id})</option>`).join('')||'<option value="">Add a source first</option>';
+$('sourcesTable').innerHTML=sources.length?table(['Name','Type','URL','Action'],sources.map(s=>[esc(s.name),esc(s.kind),`<span title="${esc(s.url)}">${esc(s.url).slice(0,48)}</span>`,`<button class="danger" onclick="deleteSource(${s.id})">Delete</button>`])):'<div class="empty">No sources added.</div>';
+$('streamsTable').innerHTML=streams.length?table(['Name','Status','Outputs','Started','Actions'],streams.map(s=>[esc(s.name),status(s.status),(s.has_rtmp?'RTMP ':'')+(s.has_srt?'SRT':''),s.started_at?new Date(s.started_at).toLocaleString():'—',`${s.status==='running'?`<button class="danger" onclick="stopStream(${s.id})">Stop</button>`:`<button class="secondary" onclick="startAgain(${s.id})">Restart</button>`} <button class="secondary" onclick="showLogs(${s.id})">Logs</button> <button class="danger" onclick="deleteStream(${s.id})">×</button>`])):'<div class="empty">No streams configured.</div>';
+$('recentStreams').innerHTML=streams.length?table(['Name','Status','Outputs'],streams.slice(0,5).map(s=>[esc(s.name),status(s.status),(s.has_rtmp?'RTMP ':'')+(s.has_srt?'SRT':'')])):'No streams created yet.'}
+function table(head,rows){return `<div class="tablewrap"><table class="table"><thead><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function status(s){return `<span class="pill"><i class="dot ${s==='running'?'':'red'}"></i>${esc(s)}</span>`}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function addSource(){try{let d=await api('/sources',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('sourceName').value,url:$('sourceUrl').value,kind:$('sourceType').value})});toast('Source added');$('sourceName').value='';$('sourceUrl').value='';await refreshAll()}catch(e){toast(e.message)}}
+async function uploadSource(){try{let f=$('uploadFile').files[0];if(!f)throw Error('Choose a file');let fd=new FormData();fd.append('file',f);let r=await fetch('/api/sources/upload?name='+encodeURIComponent($('uploadName').value||f.name),{method:'POST',headers:{Authorization:'Bearer '+token},body:fd});let d=await r.json();if(!r.ok)throw Error(d.detail);toast('Upload complete');await refreshAll()}catch(e){toast(e.message)}}
+async function deleteSource(id){if(!confirm('Delete this source?'))return;try{await api('/sources/'+id,{method:'DELETE'});await refreshAll()}catch(e){toast(e.message)}}
+async function createStream(){try{let d=await api('/streams',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('streamName').value,source_id:Number($('streamSource').value),rtmp_url:$('rtmpUrl').value||null,srt_url:$('srtUrl').value||null})});toast('Stream process started');await refreshAll()}catch(e){toast(e.message)}}
+async function stopStream(id){try{await api('/streams/'+id+'/stop',{method:'POST'});toast('Stream stopped');await refreshAll()}catch(e){toast(e.message)}}
+async function startAgain(id){try{await api('/streams/'+id+'/start',{method:'POST'});toast('Stream started');await refreshAll()}catch(e){toast(e.message)}}
+async function deleteStream(id){if(!confirm('Delete this stream record?'))return;try{await api('/streams/'+id,{method:'DELETE'});await refreshAll()}catch(e){toast(e.message)}}
+async function showLogs(id){try{let d=await api('/streams/'+id+'/logs');$('logs').textContent=d.logs||'No logs yet';$('logsPanel').classList.remove('hidden')}catch(e){toast(e.message)}}
+async function checkHealth(){try{let d=await fetch('/api/health').then(r=>r.json());$('healthStatus').textContent='API status: '+d.status}catch(e){$('healthStatus').textContent=e.message}}
+if(token)boot();
+</script></body></html>
